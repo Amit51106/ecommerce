@@ -14,7 +14,7 @@ const handleLogin = async () => {
 
   const response =
     await fetch(
-      "/api/login",
+      "http://localhost:5000/api/login",
       {
         method: "POST",
 

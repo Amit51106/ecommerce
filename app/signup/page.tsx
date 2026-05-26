@@ -17,7 +17,7 @@ export default function SignupPage() {
 
   const response =
     await fetch(
-      "/api/signup",
+      "http://localhost:5000/api/signup",
       {
         method: "POST",
 

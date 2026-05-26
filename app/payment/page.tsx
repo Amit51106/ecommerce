@@ -41,10 +41,10 @@ export default function PaymentPage() {
 
 
       {/* PAYMENT SECTION */}
-      <div className="grid grid-cols-2 gap-10 p-10">
+      <div className="grid grid-cols-2 gap-10 p-10 margin-top-40">
 
         {/* LEFT */}
-        <div className="bg-white p-10 rounded-3xl shadow-xl">
+        <div className="bg-white p-10 rounded-3xl shadow-xl margin-top-40px">
 
           <h1 className="text-5xl font-bold mb-8 text-black">
             Payment Details
@@ -141,7 +141,7 @@ export default function PaymentPage() {
         </div>
 
         {/* RIGHT */}
-        <div className="bg-black text-white p-10 rounded-3xl shadow-xl">
+        <div className="bg-black text-white p-10 rounded-3xl shadow-xl margin-top-40px">
 
           <h1 className="text-5xl font-bold mb-8">
             Order Summary
