@@ -9,18 +9,22 @@ export default function CartPage() {
 
   useEffect(() => {
 
-    const currentUser =
-      localStorage.getItem("currentUser");
+  const currentUser =
+    localStorage.getItem(
+      "currentUser"
+    );
 
-    if (!currentUser) return;
+  if (!currentUser) return;
 
-    const storedCart = JSON.parse(
+  const storedCart =
+    JSON.parse(
       localStorage.getItem(
         `cart_${currentUser}`
       ) || "[]"
     );
 
-    setCart(storedCart);
+  setCart(storedCart);
+
 
   }, []);
 
@@ -67,15 +71,31 @@ export default function CartPage() {
     updateCart(updatedCart);
   };
 
-  const removeItem = (id: number) => {
+  const removeItem = async (
+  id: number
+) => {
 
-    const updatedCart =
-      cart.filter(
-        (item) => item.id !== id
-      );
+  await fetch("/api/cart", {
+    method: "DELETE",
 
-    updateCart(updatedCart);
-  };
+    headers: {
+      "Content-Type":
+        "application/json",
+    },
+
+    body: JSON.stringify({
+      id,
+    }),
+  });
+
+  const response =
+    await fetch("/api/cart");
+
+  const data =
+    await response.json();
+
+  setCart(data.cart);
+};
 
   const grandTotal = cart.reduce(
     (total, item) =>

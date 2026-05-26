@@ -1,60 +1,63 @@
-import { connectDB } from "@/lib/mongodb";
+import { NextResponse } from "next/server";
 
-import User from "@/models/User";
+// Global users array
+const globalForUsers = global as any;
 
-import bcrypt from "bcryptjs";
-
-import jwt from "jsonwebtoken";
+if (!globalForUsers.users) {
+  globalForUsers.users = [];
+}
 
 export async function POST(
   req: Request
 ) {
 
-  await connectDB();
+  try {
 
-  const {
-    email,
-    password,
-  } = await req.json();
+    const body =
+      await req.json();
 
-  const user =
-    await User.findOne({
+    const {
       email,
-    });
-
-  if (!user) {
-
-    return Response.json({
-      success: false,
-      message:
-        "User Not Found",
-    });
-  }
-
-  const isMatch =
-    await bcrypt.compare(
       password,
-      user.password
-    );
+    } = body;
 
-  if (!isMatch) {
+    const user =
+      globalForUsers.users.find(
+        (u: any) =>
+          u.email === email
+      );
 
-    return Response.json({
+    if (!user) {
+
+      return NextResponse.json({
+        success: false,
+        message:
+          "User not found",
+      });
+    }
+
+    if (
+      user.password !== password
+    ) {
+
+      return NextResponse.json({
+        success: false,
+        message:
+          "Invalid password",
+      });
+    }
+
+    return NextResponse.json({
+      success: true,
+      token:
+        "sample-jwt-token",
+    });
+
+  } catch (error) {
+
+    return NextResponse.json({
       success: false,
-      message:
-        "Wrong Password",
+      message: "Server Error",
     });
   }
-
-  const token = jwt.sign(
-    {
-      userId: user._id,
-    },
-    "secretkey"
-  );
-
-  return Response.json({
-    success: true,
-    token,
-  });
 }

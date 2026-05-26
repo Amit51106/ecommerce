@@ -1,52 +1,57 @@
-import { connectDB } from "@/lib/mongodb";
+import { NextResponse } from "next/server";
 
-import User from "@/models/User";
+// Global users array
+const globalForUsers = global as any;
 
-import bcrypt from "bcryptjs";
+if (!globalForUsers.users) {
+  globalForUsers.users = [];
+}
 
 export async function POST(
   req: Request
 ) {
 
-  await connectDB();
+  try {
 
-  const {
-    name,
-    email,
-    password,
-  } = await req.json();
+    const body =
+      await req.json();
 
-  const existingUser =
-    await User.findOne({
+    const {
+      name,
       email,
+      password,
+    } = body;
+
+    const existingUser =
+      globalForUsers.users.find(
+        (user: any) =>
+          user.email === email
+      );
+
+    if (existingUser) {
+
+      return NextResponse.json({
+        success: false,
+        message:
+          "User already exists",
+      });
+    }
+
+    globalForUsers.users.push({
+      name,
+      email,
+      password,
     });
 
-  if (existingUser) {
+    return NextResponse.json({
+      success: true,
+    });
 
-    return Response.json({
+  } catch (error) {
+
+    return NextResponse.json({
       success: false,
-      message:
-        "User Already Exists",
+      message: "Server Error",
     });
   }
-
-  const hashedPassword =
-    await bcrypt.hash(
-      password,
-      10
-    );
-
-  await User.create({
-
-    name,
-
-    email,
-
-    password:
-      hashedPassword,
-  });
-
-  return Response.json({
-    success: true,
-  });
 }

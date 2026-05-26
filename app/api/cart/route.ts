@@ -1,254 +1,105 @@
 import { NextResponse } from "next/server";
 
-import User from "@/models/User";
+// Temporary in-memory cart
+// In real project this would be MongoDB
+let cartDatabase: any[] = [];
 
-import { connectDB } from "@/lib/mongodb";
+/* =========================
+   GET CART ITEMS
+========================= */
 
-// ==============================
-// GET USER CART
-// ==============================
+export async function GET() {
 
-export async function GET(req: Request) {
-
-  try {
-
-    await connectDB();
-
-    const { searchParams } =
-      new URL(req.url);
-
-    const email =
-      searchParams.get("email");
-
-    if (!email) {
-
-      return NextResponse.json({
-        success: false,
-        message: "Email required",
-      });
-    }
-
-    const user =
-      await User.findOne({ email });
-
-    if (!user) {
-
-      return NextResponse.json({
-        success: false,
-        message: "User not found",
-      });
-    }
-
-    return NextResponse.json({
-
-      success: true,
-
-      cart: user.cart,
-
-    });
-
-  } catch (error) {
-
-    return NextResponse.json({
-      success: false,
-      message: "Failed to fetch cart",
-    });
-  }
+  return NextResponse.json({
+    success: true,
+    cart: cartDatabase,
+  });
 }
 
-// ==============================
-// ADD TO CART
-// ==============================
+/* =========================
+   ADD TO CART
+========================= */
 
 export async function POST(req: Request) {
 
   try {
 
-    await connectDB();
-
     const body = await req.json();
 
     const {
-      email,
-      product,
+      id,
+      name,
+      price,
+      image,
+      quantity,
     } = body;
 
-    const user =
-      await User.findOne({ email });
-
-    if (!user) {
-
-      return NextResponse.json({
-        success: false,
-        message: "User not found",
-      });
-    }
-
-    // Find product in cart
+    // Check product exists
     const existingProduct =
-      user.cart.find(
-        (item: any) =>
-          item.id === product.id
+      cartDatabase.find(
+        (item) => item.id === id
       );
 
     if (existingProduct) {
 
-      existingProduct.quantity += 1;
+      existingProduct.quantity += quantity;
 
     } else {
 
-      user.cart.push({
-
-        ...product,
-
-        quantity: 1,
-
+      cartDatabase.push({
+        id,
+        name,
+        price,
+        image,
+        quantity,
       });
     }
 
-    await user.save();
-
     return NextResponse.json({
-
       success: true,
-
-      cart: user.cart,
-
+      message:
+        "Product added to cart",
+      cart: cartDatabase,
     });
 
   } catch (error) {
 
     return NextResponse.json({
       success: false,
-      message: "Failed to add product",
+      message: "Server Error",
     });
   }
 }
 
-// ==============================
-// UPDATE QUANTITY
-// ==============================
-
-export async function PUT(req: Request) {
-
-  try {
-
-    await connectDB();
-
-    const body = await req.json();
-
-    const {
-      email,
-      productId,
-      action,
-    } = body;
-
-    const user =
-      await User.findOne({ email });
-
-    if (!user) {
-
-      return NextResponse.json({
-        success: false,
-        message: "User not found",
-      });
-    }
-
-    const product =
-      user.cart.find(
-        (item: any) =>
-          item.id === productId
-      );
-
-    if (!product) {
-
-      return NextResponse.json({
-        success: false,
-        message: "Product not found",
-      });
-    }
-
-    if (action === "increase") {
-
-      product.quantity += 1;
-    }
-
-    if (
-      action === "decrease" &&
-      product.quantity > 1
-    ) {
-
-      product.quantity -= 1;
-    }
-
-    await user.save();
-
-    return NextResponse.json({
-
-      success: true,
-
-      cart: user.cart,
-
-    });
-
-  } catch (error) {
-
-    return NextResponse.json({
-      success: false,
-      message: "Failed to update cart",
-    });
-  }
-}
-
-// ==============================
-// DELETE PRODUCT
-// ==============================
+/* =========================
+   REMOVE FROM CART
+========================= */
 
 export async function DELETE(req: Request) {
 
   try {
 
-    await connectDB();
-
     const body = await req.json();
 
-    const {
-      email,
-      productId,
-    } = body;
+    const { id } = body;
 
-    const user =
-      await User.findOne({ email });
-
-    if (!user) {
-
-      return NextResponse.json({
-        success: false,
-        message: "User not found",
-      });
-    }
-
-    user.cart =
-      user.cart.filter(
-        (item: any) =>
-          item.id !== productId
+    cartDatabase =
+      cartDatabase.filter(
+        (item) => item.id !== id
       );
 
-    await user.save();
-
     return NextResponse.json({
-
       success: true,
-
-      cart: user.cart,
-
+      message:
+        "Product removed",
+      cart: cartDatabase,
     });
 
   } catch (error) {
 
     return NextResponse.json({
       success: false,
-      message: "Failed to delete product",
+      message: "Delete Failed",
     });
   }
 }

@@ -1,25 +1,36 @@
-// 
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useState,
+} from "react";
 
 export default function Header() {
 
-  const [cart, setCart] = useState<any[]>([]);
+  const [cart, setCart] =
+    useState<any[]>([]);
 
   useEffect(() => {
 
     const currentUser =
-      localStorage.getItem("currentUser");
-
-    if (!currentUser) return;
-
-    const storedCart = JSON.parse(
       localStorage.getItem(
-        `cart_${currentUser}`
-      ) || "[]"
-    );
+        "currentUser"
+      );
+
+    if (!currentUser) {
+
+      setCart([]);
+
+      return;
+    }
+
+    const storedCart =
+      JSON.parse(
+        localStorage.getItem(
+          `cart_${currentUser}`
+        ) || "[]"
+      );
 
     setCart(storedCart);
 
@@ -83,7 +94,8 @@ export default function Header() {
           {
             cart.reduce(
               (total, item) =>
-                total + item.quantity,
+                total +
+                item.quantity,
               0
             )
           }

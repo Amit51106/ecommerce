@@ -49,16 +49,65 @@ export default function Products() {
     </section>
   );
 }
-const addToCart = (product: any) => {
+// const addToCart = (product: any) => {
 
-  console.log(localStorage.getItem("currentUser"));
+//   console.log(localStorage.getItem("currentUser"));
+
+//   const currentUser =
+//     localStorage.getItem("currentUser");
+
+//   if (!currentUser) {
+
+//     window.location.href = "/login";
+//     return;
+//   }
+
+//   const existingCart =
+//     JSON.parse(
+//       localStorage.getItem(
+//         `cart_${currentUser}`
+//       ) || "[]"
+//     );
+
+//   const productIndex =
+//     existingCart.findIndex(
+//       (item: any) => item.id === product.id
+//     );
+
+//   if (productIndex !== -1) {
+
+//     existingCart[productIndex].quantity += 1;
+
+//   } else {
+
+//     existingCart.push({
+//       ...product,
+//       quantity: 1,
+//     });
+//   }
+
+//   localStorage.setItem(
+//     `cart_${currentUser}`,
+//     JSON.stringify(existingCart)
+//   );
+
+//   // Refresh header cart count
+//   window.location.reload();
+// };
+const addToCart = (
+  product: any
+) => {
 
   const currentUser =
-    localStorage.getItem("currentUser");
+    localStorage.getItem(
+      "currentUser"
+    );
 
   if (!currentUser) {
 
-    window.location.href = "/login";
+    window.location.href =
+      "/login";
+
     return;
   }
 
@@ -71,12 +120,15 @@ const addToCart = (product: any) => {
 
   const productIndex =
     existingCart.findIndex(
-      (item: any) => item.id === product.id
+      (item: any) =>
+        item.id === product.id
     );
 
   if (productIndex !== -1) {
 
-    existingCart[productIndex].quantity += 1;
+    existingCart[
+      productIndex
+    ].quantity += 1;
 
   } else {
 
@@ -91,6 +143,5 @@ const addToCart = (product: any) => {
     JSON.stringify(existingCart)
   );
 
-  // Refresh header cart count
   window.location.reload();
 };

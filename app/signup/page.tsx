@@ -15,38 +15,42 @@ export default function SignupPage() {
 
   const handleSignup = async () => {
 
-    const response =
-      await fetch(
-        "/api/signup",
-        {
-          method: "POST",
+  const response =
+    await fetch(
+      "/api/signup",
+      {
+        method: "POST",
 
-          headers: {
-            "Content-Type":
-              "application/json",
-          },
+        headers: {
+          "Content-Type":
+            "application/json",
+        },
 
-          body: JSON.stringify({
-            name,
-            email,
-            password,
-          }),
-        }
-      );
+        body: JSON.stringify({
+          name,
+          email,
+          password,
+        }),
+      }
+    );
 
-    const data =
-      await response.json();
+  const data =
+    await response.json();
 
-    if (data.success) {
+  if (data.success) {
 
-      window.location.href =
-        "/login";
+    alert(
+      "Signup Successful"
+    );
 
-    } else {
+    window.location.href =
+      "/login";
 
-      alert(data.message);
-    }
-  };
+  } else {
+
+    alert(data.message);
+  }
+};
 
   return (
 

@@ -40,7 +40,6 @@ const handleLogin = async () => {
       data.token
     );
 
-    // ADD THIS
     localStorage.setItem(
       "currentUser",
       email
